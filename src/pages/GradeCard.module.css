@@ -81,6 +81,14 @@ form.card { margin-bottom: 48px; }
   transition: transform .2s ease;
 }
 
+.semester[data-raised=true] label { transform: translateY(-10px) scale(.75); }
+.semester:has(input[aria-invalid=false]) label { color: #0009; }
+.semester input[aria-invalid=false] { border-color: #0006; }
+.semester:has(button:hover), .semester:has(button:focus-visible) {
+  background: #0000000a;
+  border-radius: 4px 4px 0 0;
+}
+
 .semester button {
   position: absolute;
   right: 0;
