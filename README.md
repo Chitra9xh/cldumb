@@ -1,6 +1,6 @@
 # CampusLynx Student Portal
 
-A standalone, desktop-first UI demo. This public repository contains a local simulation of three Pages. It has no connection to a university service. All names, identifiers and credits are fictional.
+A standalone, desktop-first UI demo. This public repository contains the Home, Password and Dashboard Pages and the Student Grade Card Subsection. It has no connection to a university service. All student details, credits and academic records are fictional.
 
 ## Run locally
 
@@ -10,13 +10,24 @@ Use Node.js 24 and npm. From the repository root, run `npm ci`, then `npm run de
 2. On the Password Page, use Back or Continue demo. The mask is fixed. No password is needed or accepted.
 3. On the Dashboard, expand multiple Sections and scroll the sidebar. Unavailable Subsections show **Error** and **Not registered**. Use the profile menu to log out.
 
-Student Grade Card is reserved for Phase 2. Do not add real credentials, personal records, live requests or deployment configuration.
+Do not add real credentials, personal records, live requests or deployment configuration.
+
+## Student Grade Card
+
+From **View My Dashboard**, open **Examination Detail → Student Grade Card**. The form displays the signed-in student's name. Use the search button beside **Semester Code** to open **Select Exam Code**.
+
+- The Global filter searches both registration codes and descriptions, ignoring case. Clear it to restore all five options.
+- Click a row or use the arrow keys and Enter to choose it. Escape keeps the previous selection and results. Focus returns to the search button.
+- Select `2026ODDSEM` and choose **Show Student Grade Card** to display ten sample records. The six visible columns omit the Minor Subject field. The green legend remains below the table.
+- Changing the semester clears old results. The other four codes are selectable and show **Error** with **Not registered** on submission.
+- Only page 1 is available. First and Previous are disabled. Page 2, Next, Last and Print Report show the same alert and leave the loaded rows intact. No report is generated.
 
 ## Structure
 
 - `src/App.tsx` holds the hash routes and in-memory demo session.
 - `src/data/student.ts` supplies the demo identity, semester and credit counters. `src/data/navigation.ts` defines the ordered Sections and Subsections.
-- `src/pages/` contains the entry Pages and Dashboard. `src/components/` holds the layout, sidebar, loading overlay and notification card.
+- `src/data/gradeCard.ts` holds the five semester options and the fictional subject records for `2026ODDSEM`.
+- `src/pages/` contains the entry Pages, Dashboard and Grade Card. `src/components/` holds the layout, sidebar, loading overlay and notification card.
 - `src/assets/` holds the five supplied images. Roboto and icons are bundled locally. Gradients stand in for missing backgrounds. The local label, fixed samples and demo continuation are intentional.
 
 ## Solo workflow
@@ -30,3 +41,14 @@ Student Grade Card is reserved for Phase 2. Do not add real credentials, persona
 ## Phase 1 smoke check
 
 At 1669 × 1010 compare the three Pages with the supplied references. Check Back, browser history, processing, dropdown dismissal and Logout. Count seven Sections and 21 Subsections. Check simultaneous expansion, scrolling, hover and active states. Trigger an unavailable action twice and verify one expiring alert without losing navigation state. Check unknown routes, the console and network traffic.
+
+## Phase 2 smoke check
+
+Run the build and the Phase 1 checks above. At 1669 × 1010 compare the initial form, picker and loaded results against views 04–06.
+
+1. Expand two Sections and scroll to Student Grade Card. Check the active destination, read-only name and required empty code. Submit without selecting a semester.
+2. Filter by code and description, clear the filter, then select by mouse and keyboard. Check Tab, Shift+Tab, Escape and focus restoration.
+3. Submit `2026ODDSEM`. Check the processing overlay, ten rows, six columns, exact values, legend and pagination. Cancel the picker and reselect the same code to verify the rows persist.
+4. Try each unsupported semester. Check that stale results clear on change and a single red alert appears on submission. Load the supported semester again.
+5. Try Page 2, Next, Last, Print Report, an unavailable Subsection and a profile action. Check the route, selection, results and scroll position. Repeated attempts refresh one expiring alert.
+6. Check Dashboard, browser history, unknown route recovery and Logout. Confirm no external requests or console errors.

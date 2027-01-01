@@ -1,0 +1,215 @@
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 20px;
+  padding: 24px 26px 27px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 30px;
+  color: #ffffffde;
+  background:
+    linear-gradient(32deg, #304f62 9%, transparent 9.1% 90%, #38576a 90.1%),
+    linear-gradient(143deg, #38576a 9%, #214358 9.1% 86%, #305066 86.1%);
+}
+
+.content {
+  margin: 1%;
+  padding: 24px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px #0000001a;
+}
+
+.card {
+  padding: 10px;
+  border-radius: 4px;
+  background: rgb(219 211 211 / 40%);
+  box-shadow: 0 2px 1px -1px #0003, 0 1px 1px #00000024, 0 1px 3px #0000001f;
+}
+
+form.card { margin-bottom: 48px; }
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(210px, calc(25% - 18px)));
+  column-gap: calc(2% + 24px);
+  padding-bottom: 22px;
+}
+
+.fields input {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 16px;
+  border: none;
+  border-bottom: 1px solid #0006;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: .5px;
+}
+
+.fields input:focus-visible {
+  outline: none;
+  border-bottom: 2px solid #039be5;
+}
+
+.semester {
+  position: relative;
+  color: #f44336;
+  letter-spacing: .5px;
+}
+
+.semester input {
+  color: #000000de;
+  padding: 24px 52px 8px 16px;
+  border-color: #f44336;
+}
+
+.semester label {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  pointer-events: none;
+  transform-origin: top left;
+  transition: transform .2s ease;
+}
+
+.semester[data-raised=true] label { transform: translateY(-10px) scale(.75); }
+.semester:has(input[aria-invalid=false]) label { color: #0009; }
+.semester input[aria-invalid=false] { border-color: #0006; }
+.semester:has(button:hover), .semester:has(button:focus-visible) {
+  background: #0000000a;
+  border-radius: 4px 4px 0 0;
+}
+
+.semester button {
+  position: absolute;
+  right: 0;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: #000b;
+}
+
+.semester button:hover { background: #0000000a; }
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  margin-left: auto;
+  padding-right: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #5cb85c;
+  color: white;
+  letter-spacing: 1.25px;
+  font: 500 14px/21px Arial, sans-serif;
+  box-shadow: 0 3px 1px -2px #0003, 0 2px 2px #00000024, 0 1px 5px #0000001f;
+  transition: background-color .2s;
+}
+
+.action svg {
+  background: #0004;
+  width: 26px;
+  height: 36px;
+  padding: 0 6px;
+}
+
+.action:hover { background: #4faa4f; }
+
+@media (max-width: 900px) {
+  .fields {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+}
+.tableWrap { overflow-x: auto; }
+
+.results {
+  width: 100%;
+  min-width: 820px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: white;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.results th {
+  padding: 10px 12px;
+  border: 1px solid #c8c8c8;
+  font-weight: 700;
+  text-align: left;
+  color: #292929;
+  background: #d4d4d4;
+}
+
+.results th:nth-child(1) { width: 7.95%; }
+.results th:nth-child(2) { width: 14.58%; }
+.results th:nth-child(3) { width: 32%; }
+.results th:nth-child(4) { width: 16.27%; }
+.results th:nth-child(5) { width: 14.94%; }
+
+.results td {
+  padding: 6px 12px;
+  border: 1px solid #dadada;
+  color: #242424;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  background: #dedede;
+}
+
+.pager button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #252525;
+  font-size: 14px;
+}
+
+.pager svg { width: 16px; height: 16px; }
+.pager button:disabled { cursor: default; opacity: .4; }
+.pager button:enabled:hover { background: #d0d0d0; }
+
+.pager button[aria-current=page], .pager button[aria-current=page]:hover {
+  background: #168ecc;
+  color: white;
+  cursor: default;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 6px;
+  padding-left: 30px;
+  color: #252525;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.legend::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #60ef43;
+}
