@@ -61,7 +61,7 @@ export const sections: Section[] = [
     label: 'Examination Detail',
     items: [
       { label: 'View Event Subject Marks By Student' },
-      { label: 'Student Grade Card', path: paths.gradeCard, available: false },
+      { label: 'Student Grade Card', path: paths.gradeCard, available: true },
       { label: "Student's Result" },
       { label: 'Provision Certificate Acceptance' },
     ],

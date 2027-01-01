@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { ChevronDown, Menu, UserRound } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import mark from '../assets/sidebar-mark.png'
 import { dashboardLabel, paths, sections, type Section, type Subsection } from '../data/navigation'
 import styles from './Layout.module.css'
@@ -11,7 +11,8 @@ interface SidebarProps {
   unavailable: () => void
 }
 
-function NavigationSection({ section, select }: {
+function NavigationSection({ section, select, activePath }: {
+  activePath: string
   section: Section
   select: (item: Subsection) => void
 }) {
@@ -29,7 +30,10 @@ function NavigationSection({ section, select }: {
       <div id={id} className={styles.items} inert={!expanded}>
         <div>
           {section.items.map(item => (
-            <button key={item.label} onClick={() => select(item)}>{item.label}</button>
+            <button key={item.label} onClick={() => select(item)}
+              aria-current={item.path === activePath ? 'page' : undefined}>
+              {item.label}
+            </button>
           ))}
         </div>
       </div>
@@ -39,10 +43,11 @@ function NavigationSection({ section, select }: {
 
 export default function Sidebar({ hidden, hide, unavailable }: SidebarProps) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   function select(item: Subsection) {
-    if (item.available && item.path) navigate(item.path)
-    else unavailable()
+    if (!item.available || !item.path) return unavailable()
+    if (item.path !== pathname) navigate(item.path)
   }
 
   return (
@@ -56,13 +61,14 @@ export default function Sidebar({ hidden, hide, unavailable }: SidebarProps) {
           </button>
         </div>
         <div className={styles.student}>STUDENT</div>
-        <button className={styles.dashboard} aria-current="page"
-          onClick={() => navigate(paths.dashboard, { replace: true })}>
+        <button className={styles.dashboard}
+          aria-current={pathname === paths.dashboard ? 'page' : undefined}
+          onClick={() => { if (pathname !== paths.dashboard) navigate(paths.dashboard) }}>
           <span aria-hidden className={styles.gridIcon} />
           {dashboardLabel}
         </button>
         {sections.map(section => (
-          <NavigationSection section={section} select={select} key={section.label} />
+          <NavigationSection activePath={pathname} section={section} select={select} key={section.label} />
         ))}
       </div>
     </nav>

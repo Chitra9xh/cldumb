@@ -4,10 +4,11 @@ import { LoadingOverlay, NotificationCard, useFeedback } from './components/Feed
 import { paths } from './data/navigation'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
+import GradeCard from './pages/GradeCard'
 import Entry from './pages/Entry'
 import styles from './App.module.css'
 
-type DemoPage = typeof paths.home | typeof paths.password | typeof paths.dashboard
+type DemoPage = typeof paths[keyof typeof paths]
 
 export default function App() {
   const location = useLocation()
@@ -21,10 +22,10 @@ export default function App() {
   const path = location.pathname
   const allowed = path === paths.home ||
     (path === paths.password && selected) ||
-    (path === paths.dashboard && signedIn)
+    (signedIn && (path === paths.dashboard || path === paths.gradeCard))
   // Render the existing Page throughout recovery to keep focus and scroll position.
   const page = allowed ? path : lastPage
-  const onDashboard = page === paths.dashboard
+  const inPortal = page === paths.dashboard || page === paths.gradeCard
 
   useEffect(() => {
     if (allowed) {
@@ -59,11 +60,11 @@ export default function App() {
 
   return (
     <>
-      <span className={onDashboard ? styles.label + ' ' + styles.signedIn : styles.label}>
+      <span className={inPortal ? styles.label + ' ' + styles.signedIn : styles.label}>
         Local demo
       </span>
       <div inert={!!pending}>
-        {!onDashboard && (
+        {!inPortal && (
           <Entry
             password={page === paths.password}
             onLogin={() => goTo(paths.password)}
@@ -73,9 +74,11 @@ export default function App() {
           />
         )}
         {signedIn && (
-          <div hidden={!onDashboard}>
+          <div hidden={!inPortal}>
             <Layout unavailable={unavailable} logout={() => goTo(paths.home)}>
-              <Dashboard />
+              {page === paths.gradeCard
+                ? <GradeCard unavailable={unavailable} dismiss={dismiss} leaving={!!pending} />
+                : <Dashboard />}
             </Layout>
           </div>
         )}
