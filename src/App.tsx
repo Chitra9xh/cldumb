@@ -2,6 +2,7 @@ import { startTransition, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LoadingOverlay, NotificationCard, useFeedback } from './components/Feedback'
 import { paths } from './data/navigation'
+import Layout from './components/Layout'
 import Entry from './pages/Entry'
 import styles from './App.module.css'
 
@@ -69,6 +70,13 @@ export default function App() {
             onBack={() => { dismiss(); navigate(paths.home) }}
             unavailable={unavailable}
           />
+        )}
+        {signedIn && (
+          <div hidden={!onDashboard}>
+            <Layout unavailable={unavailable} logout={() => goTo(paths.home)}>
+              <main />
+            </Layout>
+          </div>
         )}
       </div>
       {pending && <LoadingOverlay />}
