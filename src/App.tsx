@@ -1,5 +1,69 @@
+import { startTransition, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { LoadingOverlay, NotificationCard, useFeedback } from './components/Feedback'
+import { paths } from './data/navigation'
 import styles from './App.module.css'
 
+type DemoPage = typeof paths.home | typeof paths.password | typeof paths.dashboard
+
 export default function App() {
-  return <span className={styles.label}>Local demo</span>
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { notice, unavailable, dismiss } = useFeedback()
+  const [selected, setSelected] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
+  const [lastPage, setLastPage] = useState<DemoPage>(paths.home)
+  const [pending, setPending] = useState<DemoPage | null>(null)
+
+  const path = location.pathname
+  const allowed = path === paths.home ||
+    (path === paths.password && selected) ||
+    (path === paths.dashboard && signedIn)
+  // Render the existing Page throughout recovery to keep focus and scroll position.
+  const page = allowed ? path : lastPage
+  const onDashboard = page === paths.dashboard
+
+  useEffect(() => {
+    if (allowed) {
+      setLastPage(page)
+    } else {
+      unavailable()
+      navigate(page, { replace: true })
+    }
+  }, [allowed, navigate, page, unavailable])
+
+  // Back or Forward during processing cancels the pending transition.
+  useEffect(() => setPending(null), [location.key])
+
+  useEffect(() => {
+    if (!pending) return
+    const timer = window.setTimeout(() => {
+      startTransition(() => {
+        setSelected(pending !== paths.home)
+        setSignedIn(pending === paths.dashboard)
+        setLastPage(pending)
+        setPending(null)
+        navigate(pending, { replace: pending === paths.home })
+      })
+    }, 650)
+    return () => window.clearTimeout(timer)
+  }, [navigate, pending])
+
+  function goTo(destination: DemoPage) {
+    dismiss()
+    setPending(destination)
+  }
+
+  return (
+    <>
+      <span className={onDashboard ? styles.label + ' ' + styles.signedIn : styles.label}>
+        Local demo
+      </span>
+      <div inert={!!pending}>
+        <button onClick={() => goTo(paths.home)}>Home</button>
+      </div>
+      {pending && <LoadingOverlay />}
+      {notice && <NotificationCard notice={notice} />}
+    </>
+  )
 }
