@@ -135,3 +135,81 @@ form.card { margin-bottom: 48px; }
     row-gap: 16px;
   }
 }
+.tableWrap { overflow-x: auto; }
+
+.results {
+  width: 100%;
+  min-width: 820px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: white;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.results th {
+  padding: 10px 12px;
+  border: 1px solid #c8c8c8;
+  font-weight: 700;
+  text-align: left;
+  color: #292929;
+  background: #d4d4d4;
+}
+
+.results th:nth-child(1) { width: 7.95%; }
+.results th:nth-child(2) { width: 14.58%; }
+.results th:nth-child(3) { width: 32%; }
+.results th:nth-child(4) { width: 16.27%; }
+.results th:nth-child(5) { width: 14.94%; }
+
+.results td {
+  padding: 6px 12px;
+  border: 1px solid #dadada;
+  color: #242424;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  background: #dedede;
+}
+
+.pager button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #252525;
+  font-size: 14px;
+}
+
+.pager svg { width: 16px; height: 16px; }
+.pager button:disabled { cursor: default; opacity: .4; }
+.pager button:enabled:hover { background: #d0d0d0; }
+
+.pager button[aria-current=page], .pager button[aria-current=page]:hover {
+  background: #168ecc;
+  color: white;
+  cursor: default;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 6px;
+  padding-left: 30px;
+  color: #252525;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.legend::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #60ef43;
+}

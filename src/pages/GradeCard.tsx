@@ -1,7 +1,11 @@
-import { useRef, useState } from 'react'
-import { ChartColumn, Search, TableProperties } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  ChartColumn, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
+  Printer, Search, TableProperties,
+} from 'lucide-react'
 import ExamCodePicker from '../components/ExamCodePicker'
-import type { SemesterCode } from '../data/gradeCard'
+import { LoadingOverlay } from '../components/Feedback'
+import { gradeCardResults, type SemesterCode, type SubjectRecord } from '../data/gradeCard'
 import { student } from '../data/student'
 import styles from './GradeCard.module.css'
 
@@ -11,12 +15,93 @@ interface GradeCardProps {
   leaving: boolean
 }
 
-export default function GradeCard({ dismiss }: GradeCardProps) {
+function Results({ records, unavailable }: {
+  records: readonly SubjectRecord[]
+  unavailable: () => void
+}) {
+  return (
+    <section className={styles.card} aria-label="Grade Card results">
+      <button type="button" className={styles.action} onClick={unavailable}>
+        <Printer size={13} aria-hidden />
+        Print Report
+      </button>
+      <div className={styles.tableWrap}>
+        <table className={styles.results} aria-label="Academic results">
+          <thead>
+            <tr>
+              <th scope="col">Sl.No</th>
+              <th scope="col">Subject Code</th>
+              <th scope="col">Subject Description</th>
+              <th scope="col">Grade Awarded</th>
+              <th scope="col">Course Credit</th>
+              <th scope="col">Grade Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((record, index) => (
+              <tr key={record.code}>
+                <td>{index + 1}</td>
+                <td>{record.code}</td>
+                <td>{record.description}</td>
+                <td>{record.grade}</td>
+                <td>{record.credit}</td>
+                <td>{record.points}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <nav aria-label="Grade Card pagination" className={styles.pager}>
+        <button disabled aria-label="First page"><ChevronsLeft aria-hidden /></button>
+        <button disabled aria-label="Previous page"><ChevronLeft aria-hidden /></button>
+        <button aria-label="Page 1" aria-current="page">1</button>
+        <button aria-label="Page 2" onClick={unavailable}>2</button>
+        <button aria-label="Next page" onClick={unavailable}><ChevronRight aria-hidden /></button>
+        <button aria-label="Last page" onClick={unavailable}><ChevronsRight aria-hidden /></button>
+      </nav>
+      <p className={styles.legend}>Minor Subject</p>
+    </section>
+  )
+}
+
+export default function GradeCard({ dismiss, unavailable, leaving }: GradeCardProps) {
   const [semester, setSemester] = useState<SemesterCode | null>(null)
+  const [loaded, setLoaded] = useState<SemesterCode | null>(null)
+  const [processing, setProcessing] = useState<SemesterCode | null>(null)
+  const records = loaded && loaded === semester ? gradeCardResults[loaded] : undefined
   const [pickerOpen, setPickerOpen] = useState(false)
   const search = useRef<HTMLButtonElement>(null)
 
+  useEffect(() => {
+    if (leaving) {
+      setProcessing(null)
+      return
+    }
+    if (!processing) return
+    const timer = window.setTimeout(() => {
+      setLoaded(processing)
+      setProcessing(null)
+    }, 650)
+    return () => window.clearTimeout(timer)
+  }, [processing, leaving])
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (processing || leaving) return
+    if (!semester) {
+      search.current?.focus()
+      return
+    }
+    if (!gradeCardResults[semester]) {
+      unavailable()
+      return
+    }
+    dismiss()
+    setProcessing(semester)
+  }
+
   function choose(code: SemesterCode) {
+    if (code !== semester) setLoaded(null)
     setSemester(code)
     setPickerOpen(false)
     dismiss()
@@ -28,8 +113,8 @@ export default function GradeCard({ dismiss }: GradeCardProps) {
         <ChartColumn size={20} aria-hidden />
         Student Grade Card
       </h1>
-      <div className={styles.content}>
-        <form className={styles.card} onSubmit={event => event.preventDefault()}>
+      <div className={styles.content} inert={!!processing} aria-busy={!!processing}>
+        <form className={styles.card} onSubmit={submit}>
           <label htmlFor="student-name">Student Name</label>
           <div className={styles.fields}>
             <input id="student-name" value={student.name} readOnly />
@@ -45,12 +130,14 @@ export default function GradeCard({ dismiss }: GradeCardProps) {
               </button>
             </div>
           </div>
-          <button type="submit" className={styles.action}>
+          <button type="submit" className={styles.action} disabled={!!processing}>
             <TableProperties size={13} aria-hidden />
             Show Student Grade Card
           </button>
         </form>
+        {records && <Results records={records} unavailable={unavailable} />}
       </div>
+      {processing && !leaving && <LoadingOverlay />}
       {pickerOpen && (
         <ExamCodePicker onSelect={choose} onCancel={() => setPickerOpen(false)}
           returnFocus={search} />
