@@ -2,6 +2,7 @@ import { startTransition, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LoadingOverlay, NotificationCard, useFeedback } from './components/Feedback'
 import { paths } from './data/navigation'
+import Entry from './pages/Entry'
 import styles from './App.module.css'
 
 type DemoPage = typeof paths.home | typeof paths.password | typeof paths.dashboard
@@ -60,7 +61,15 @@ export default function App() {
         Local demo
       </span>
       <div inert={!!pending}>
-        <button onClick={() => goTo(paths.home)}>Home</button>
+        {!onDashboard && (
+          <Entry
+            password={page === paths.password}
+            onLogin={() => goTo(paths.password)}
+            onContinue={() => goTo(paths.dashboard)}
+            onBack={() => { dismiss(); navigate(paths.home) }}
+            unavailable={unavailable}
+          />
+        )}
       </div>
       {pending && <LoadingOverlay />}
       {notice && <NotificationCard notice={notice} />}
