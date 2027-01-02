@@ -205,6 +205,15 @@ form.card { margin-bottom: 48px; }
   background: #dedede;
 }
 
+.pageStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .pager button {
   display: grid;
   place-items: center;
@@ -217,6 +226,7 @@ form.card { margin-bottom: 48px; }
 .pager svg { width: 16px; height: 16px; }
 .pager button:disabled { cursor: default; opacity: .4; }
 .pager button:enabled:hover { background: #d0d0d0; }
+.pager button:focus-visible { outline: 2px solid #074366; outline-offset: -2px; }
 
 .pager button[aria-current=page], .pager button[aria-current=page]:hover {
   background: #168ecc;

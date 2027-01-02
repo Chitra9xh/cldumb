@@ -15,10 +15,18 @@ interface GradeCardProps {
   setProcessing: (active: boolean) => void
 }
 
-function Results({ records, unavailable }: {
+const pageSize = 10
+
+function Results({ records, page, onPageChange, unavailable }: {
   records: readonly SubjectRecord[]
+  page: number
+  onPageChange: (page: number) => void
   unavailable: () => void
 }) {
+  const pageCount = Math.ceil(records.length / pageSize)
+  const start = (page - 1) * pageSize
+  const visible = records.slice(start, start + pageSize)
+
   return (
     <section className={styles.card} aria-label="Grade Card results">
       <button type="button" className={styles.action} onClick={unavailable}>
@@ -38,26 +46,39 @@ function Results({ records, unavailable }: {
             </tr>
           </thead>
           <tbody>
-            {records.map((record, index) => (
+            {visible.map((record, index) => (
               <tr key={record.code}>
-                <td>{index + 1}</td>
+                <td>{start + index + 1}</td>
                 <td>{record.code}</td>
                 <td>{record.description}</td>
-                <td>{record.grade}</td>
-                <td>{record.credit}</td>
-                <td>{record.points}</td>
+                <td>{record.grade ?? '—'}</td>
+                <td>{record.credit ?? '—'}</td>
+                <td>{record.points ?? '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <nav aria-label="Grade Card pagination" className={styles.pager}>
-        <button disabled aria-label="First page"><ChevronsLeft aria-hidden /></button>
-        <button disabled aria-label="Previous page"><ChevronLeft aria-hidden /></button>
-        <button aria-label="Page 1" aria-current="page">1</button>
-        <button aria-label="Page 2" onClick={unavailable}>2</button>
-        <button aria-label="Next page" onClick={unavailable}><ChevronRight aria-hidden /></button>
-        <button aria-label="Last page" onClick={unavailable}><ChevronsRight aria-hidden /></button>
+        <span className={styles.pageStatus} role="status">Page {page} of {pageCount}</span>
+        <button disabled={page === 1} aria-label="First page" onClick={() => onPageChange(1)}>
+          <ChevronsLeft aria-hidden />
+        </button>
+        <button disabled={page === 1} aria-label="Previous page" onClick={() => onPageChange(page - 1)}>
+          <ChevronLeft aria-hidden />
+        </button>
+        {Array.from({ length: pageCount }, (_, i) => i + 1).map(number => (
+          <button key={number} aria-label={`Page ${number}`}
+            aria-current={page === number ? 'page' : undefined} onClick={() => onPageChange(number)}>
+            {number}
+          </button>
+        ))}
+        <button disabled={page === pageCount} aria-label="Next page" onClick={() => onPageChange(page + 1)}>
+          <ChevronRight aria-hidden />
+        </button>
+        <button disabled={page === pageCount} aria-label="Last page" onClick={() => onPageChange(pageCount)}>
+          <ChevronsRight aria-hidden />
+        </button>
       </nav>
       <p className={styles.legend}>Minor Subject</p>
     </section>
@@ -66,8 +87,8 @@ function Results({ records, unavailable }: {
 
 export default function GradeCard({ dismiss, unavailable, processing, setProcessing }: GradeCardProps) {
   const [semester, setSemester] = useState<SemesterCode | null>(null)
-  const [loaded, setLoaded] = useState<SemesterCode | null>(null)
-  const records = loaded && loaded === semester ? gradeCardResults[loaded] : undefined
+  const [resultPage, setResultPage] = useState<number | null>(null)
+  const records = semester ? gradeCardResults[semester] : undefined
   const [pickerOpen, setPickerOpen] = useState(false)
   const [missingSemester, setMissingSemester] = useState(false)
   const search = useRef<HTMLButtonElement>(null)
@@ -75,7 +96,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
   useEffect(() => {
     if (!processing || !semester) return
     const timer = window.setTimeout(() => {
-      setLoaded(semester)
+      setResultPage(1)
       setProcessing(false)
     }, 650)
     return () => window.clearTimeout(timer)
@@ -89,7 +110,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
       search.current?.focus()
       return
     }
-    if (!gradeCardResults[semester]) {
+    if (!records) {
       unavailable()
       return
     }
@@ -98,7 +119,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
   }
 
   function choose(code: SemesterCode) {
-    if (code !== semester) setLoaded(null)
+    if (code !== semester) setResultPage(null)
     setSemester(code)
     setMissingSemester(false)
     setPickerOpen(false)
@@ -145,7 +166,10 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
             Show Student Grade Card
           </button>
         </form>
-        {records && <Results records={records} unavailable={unavailable} />}
+        {records && resultPage !== null && (
+          <Results records={records} page={resultPage} onPageChange={setResultPage}
+            unavailable={unavailable} />
+        )}
       </div>
       {pickerOpen && (
         <ExamCodePicker onSelect={choose} onCancel={() => setPickerOpen(false)}
