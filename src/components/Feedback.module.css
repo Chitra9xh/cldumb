@@ -27,28 +27,71 @@
   position: fixed;
   z-index: 100;
   inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
   color: #fff;
-  background-color: rgb(55 55 55 / 60%);
-  animation: appear 120ms ease-out;
+  background: rgb(51 51 51 / 65%);
+  touch-action: none;
+  cursor: wait;
+  transition: opacity 120ms ease-out, display 120ms allow-discrete;
+}
+
+.loading[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@starting-style {
+  .loading:not([hidden]) { opacity: 0; }
 }
 
 .spinner {
-  width: 46px;
-  height: 46px;
-  border: 4px solid #ffffff5e;
-  border-top-color: white;
-  border-radius: 50%;
-  animation: spin 750ms linear infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
 }
 
-@keyframes spin {
-  to { transform: rotate(1turn); }
+.spinner span {
+  position: absolute;
+  inset: 0;
+}
+
+.spinner span::before {
+  content: '';
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  margin: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+.caption {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font: 400 16px/24px Roboto, sans-serif;
+  white-space: nowrap;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  20% { opacity: 1; }
+  80% { opacity: 0; transform: scale(0); }
 }
 
 @keyframes appear {
   from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading { transition: none; }
+  .notice, .spinner span::before { animation: none; }
 }

@@ -20,6 +20,8 @@ export default function App() {
   const [selected, setSelected] = useState(false)
   const [lastPage, setLastPage] = useState<DemoPage>(paths.home)
   const [pending, setPending] = useState<Destination | null>(null)
+  const [loadingGrades, setLoadingGrades] = useState(false)
+  const busy = !!pending || loadingGrades
 
   const path = location.pathname
   const signedIn = typeof session === 'number'
@@ -44,6 +46,7 @@ export default function App() {
     setSession(null)
     setSelected(false)
     setPending(null)
+    setLoadingGrades(false)
     setLastPage(paths.home)
     if (expired) {
       notify({ kind: 'warning', title: 'Session expired', message: 'Please sign in again.' })
@@ -66,8 +69,11 @@ export default function App() {
     if (page === paths.home) setSelected(false)
   }, [session, path, page, entryPath, protectedPath, navigate, returnHome, unavailable])
 
-  // Back or Forward during processing cancels the pending transition.
-  useEffect(() => setPending(null), [location.key])
+  // Back or Forward cancels either kind of processing.
+  useEffect(() => {
+    setPending(null)
+    setLoadingGrades(false)
+  }, [location.key])
 
   useEffect(() => {
     if (!pending || session !== null) return
@@ -97,11 +103,12 @@ export default function App() {
       <span className={signedIn ? styles.label + ' ' + styles.signedIn : styles.label}>
         Local demo
       </span>
-      <div inert={!!pending}>
+      <div inert={busy} aria-busy={busy}>
         {signedIn ? (
           <Layout unavailable={unavailable} logout={() => returnHome()}>
             {page === paths.gradeCard
-              ? <GradeCard unavailable={unavailable} dismiss={dismiss} leaving={!!pending} />
+              ? <GradeCard unavailable={unavailable} dismiss={dismiss}
+                  processing={loadingGrades} setProcessing={setLoadingGrades} />
               : <Dashboard />}
           </Layout>
         ) : (
@@ -114,7 +121,7 @@ export default function App() {
           />
         )}
       </div>
-      {pending && <LoadingOverlay />}
+      <LoadingOverlay active={busy} />
       {notice && <NotificationCard notice={notice} />}
     </>
   )
