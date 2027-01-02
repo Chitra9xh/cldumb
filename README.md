@@ -8,7 +8,10 @@ Use Node.js 24 and npm. From the repository root, run `npm ci`, then `npm run de
 
 1. On the Home Page, leave Student selected and enter the fictional demo student ID `241B629`. Select **Continue to demo** or press Enter. The sample challenge is for display only.
 2. On the Password Page, enter the public sample `CampusLynx-Demo`. Select **Access demo** or press Enter. Never use a real password. Back returns to Home.
-3. On the Dashboard, expand multiple Sections and scroll the sidebar. Unavailable Subsections show **Error** and **Not registered**. Use the profile menu to log out.
+3. On the Dashboard, expand multiple Sections and scroll the sidebar independently. The selected Student Grade Card Subsection has a full-width blue highlight. Unavailable Subsections show **Error** and **Not registered** without changing the selection.
+4. Open the profile dropdown beside the avatar. **Secret Question** and **Change Password** show the same notification. **Logout** ends the demo session. Press Escape to dismiss the dropdown and return focus to the profile button.
+
+Entry and Grade Card processing share one overlay with eight fading dots and the caption **Processing... Please Wait...**. While it is visible, the form, sidebar and toolbar cannot receive input. Reduced motion keeps the indicator and welcome text stationary.
 
 Both fields start empty. Validation runs in the browser and the passphrase clears after each attempt. Anyone can use the public samples. This demonstration provides no access to university accounts.
 
@@ -67,3 +70,11 @@ Run the build and the Phase 1 checks above. At 1669 × 1010 compare the initial 
 3. Refresh the Dashboard and Student Grade Card during an active session and near expiry. Verify the stored timestamp stays unchanged on refresh and an expired or malformed value cannot open a protected route.
 4. Use a controlled clock to verify the 15-minute boundary, activity renewal, background return and expiry with an open dialog or pending action. Confirm one expiry notice and no remaining protected content.
 5. Test manual Logout, browser history, direct protected URLs, blocked storage, normal tab closure and tab restoration separately. Check that no entry values appear in storage, logs or requests.
+
+## Phase 3 issue B smoke check
+
+1. At 1669 × 1010 and default zoom, verify the 300px sidebar and 64px toolbar. Collapse and restore the sidebar. Expand all seven Sections, count 21 Subsections and check long labels for overlap.
+2. Open Student Grade Card. Check the full-width selection, separate hover colour and visible keyboard focus. Scroll and expand another Section. Verify that unavailable actions preserve the route, active row, scroll position and loaded results.
+3. Check the uppercase display name and three profile icons. Test outside click, Escape, keyboard navigation, both unavailable actions and Logout.
+4. Check the shared overlay during both entry steps and Grade Card loading. Try repeated submission, pointer and keyboard input. Use browser Back during processing and simulate expiry during Grade Card loading. Confirm that no pending action restores a cancelled view.
+5. Repeat with reduced motion enabled. Check the browser console and network log for errors and external requests.

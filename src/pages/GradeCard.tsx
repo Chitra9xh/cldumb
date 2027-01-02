@@ -4,7 +4,6 @@ import {
   Printer, Search, TableProperties,
 } from 'lucide-react'
 import ExamCodePicker from '../components/ExamCodePicker'
-import { LoadingOverlay } from '../components/Feedback'
 import { gradeCardResults, type SemesterCode, type SubjectRecord } from '../data/gradeCard'
 import { student } from '../data/student'
 import styles from './GradeCard.module.css'
@@ -12,7 +11,8 @@ import styles from './GradeCard.module.css'
 interface GradeCardProps {
   unavailable: () => void
   dismiss: () => void
-  leaving: boolean
+  processing: boolean
+  setProcessing: (active: boolean) => void
 }
 
 function Results({ records, unavailable }: {
@@ -64,30 +64,25 @@ function Results({ records, unavailable }: {
   )
 }
 
-export default function GradeCard({ dismiss, unavailable, leaving }: GradeCardProps) {
+export default function GradeCard({ dismiss, unavailable, processing, setProcessing }: GradeCardProps) {
   const [semester, setSemester] = useState<SemesterCode | null>(null)
   const [loaded, setLoaded] = useState<SemesterCode | null>(null)
-  const [processing, setProcessing] = useState<SemesterCode | null>(null)
   const records = loaded && loaded === semester ? gradeCardResults[loaded] : undefined
   const [pickerOpen, setPickerOpen] = useState(false)
   const search = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (leaving) {
-      setProcessing(null)
-      return
-    }
-    if (!processing) return
+    if (!processing || !semester) return
     const timer = window.setTimeout(() => {
-      setLoaded(processing)
-      setProcessing(null)
+      setLoaded(semester)
+      setProcessing(false)
     }, 650)
     return () => window.clearTimeout(timer)
-  }, [processing, leaving])
+  }, [processing, semester, setProcessing])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (processing || leaving) return
+    if (processing) return
     if (!semester) {
       search.current?.focus()
       return
@@ -97,7 +92,7 @@ export default function GradeCard({ dismiss, unavailable, leaving }: GradeCardPr
       return
     }
     dismiss()
-    setProcessing(semester)
+    setProcessing(true)
   }
 
   function choose(code: SemesterCode) {
@@ -113,7 +108,7 @@ export default function GradeCard({ dismiss, unavailable, leaving }: GradeCardPr
         <ChartColumn size={20} aria-hidden />
         Student Grade Card
       </h1>
-      <div className={styles.content} inert={!!processing} aria-busy={!!processing}>
+      <div className={styles.content}>
         <form className={styles.card} onSubmit={submit}>
           <label htmlFor="student-name">Student Name</label>
           <div className={styles.fields}>
@@ -130,14 +125,13 @@ export default function GradeCard({ dismiss, unavailable, leaving }: GradeCardPr
               </button>
             </div>
           </div>
-          <button type="submit" className={styles.action} disabled={!!processing}>
+          <button type="submit" className={styles.action} disabled={processing}>
             <TableProperties size={13} aria-hidden />
             Show Student Grade Card
           </button>
         </form>
         {records && <Results records={records} unavailable={unavailable} />}
       </div>
-      {processing && !leaving && <LoadingOverlay />}
       {pickerOpen && (
         <ExamCodePicker onSelect={choose} onCancel={() => setPickerOpen(false)}
           returnFocus={search} />

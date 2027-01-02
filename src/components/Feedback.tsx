@@ -38,11 +38,19 @@ export function NotificationCard({ notice }: { notice: Notice }) {
   )
 }
 
-export function LoadingOverlay() {
+export function LoadingOverlay({ active }: { active: boolean }) {
   return (
-    <div className={styles.loading} role="status">
-      <div className={styles.spinner} aria-hidden />
-      Processing... Please Wait...
+    <div className={styles.loading} hidden={!active} aria-hidden={!active}
+      role="status" aria-atomic="true">
+      <div className={styles.spinner} aria-hidden>
+        {Array.from({ length: 8 }, (_, index) => (
+          <span key={index} style={{
+            transform: `rotate(${index * 45}deg)`,
+            animationDelay: `${(index - 7) * 125}ms`,
+          }} />
+        ))}
+      </div>
+      <span className={styles.caption}>Processing... Please Wait...</span>
     </div>
   )
 }
