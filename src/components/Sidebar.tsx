@@ -16,22 +16,23 @@ function NavigationSection({ section, select, activePath }: {
   section: Section
   select: (item: Subsection) => void
 }) {
-  const [expanded, setExpanded] = useState(false)
+  // A restored Grade Card route should expose its active row on first render.
+  const [expanded, setExpanded] = useState(() => section.items.some(item => item.path === activePath))
   const id = useId()
 
   return (
     <div className={styles.section}>
       <button className={styles.sectionButton} aria-expanded={expanded}
         aria-controls={id} onClick={() => setExpanded(!expanded)}>
-        <UserRound size={22} strokeWidth={0} fill="currentColor" aria-hidden />
+        <UserRound size={24} strokeWidth={0} fill="currentColor" aria-hidden />
         <span>{section.label}</span>
-        <ChevronDown size={17} strokeWidth={2.5} aria-hidden />
+        <ChevronDown size={16} strokeWidth={2.5} aria-hidden />
       </button>
       <div id={id} className={styles.items} inert={!expanded}>
         <div>
           {section.items.map(item => (
             <button key={item.label} onClick={() => select(item)}
-              aria-current={item.path === activePath ? 'page' : undefined}>
+              aria-current={item.available && item.path === activePath ? 'page' : undefined}>
               {item.label}
             </button>
           ))}
