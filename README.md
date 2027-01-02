@@ -24,13 +24,15 @@ Both fields start empty. Validation runs in the browser and the passphrase clear
 
 ## Student Grade Card
 
-From **View My Dashboard**, open **Examination Detail → Student Grade Card**. The form displays the signed-in student's name. Use the search button beside **Semester Code** to open **Select Exam Code**.
+From **View My Dashboard**, open **Examination Detail → Student Grade Card**. The form displays the signed-in student's name. **Semester Code** starts neutral. Submitting an empty selection highlights the field and returns focus to its search button.
 
+- Click **Semester Code** or its search button to open **Select Exam Code**. Enter or Space also opens the picker from the field.
 - The Global filter searches both registration codes and descriptions, ignoring case. Clear it to restore all five options.
 - Click a row or use the arrow keys and Enter to choose it. Escape keeps the previous selection and results. Focus returns to the search button.
-- Select `2026ODDSEM` and choose **Show Student Grade Card** to display ten sample records. The six visible columns omit the Minor Subject field. The green legend remains below the table.
+- Select `2026ODDSEM` and choose **Show Student Grade Card** to load eleven sample courses. Each successful submission starts on page 1 with rows 1–10. Page 2 shows only row 11, `HS 201`. Its missing grade, credit and points appear as em dashes.
+- Use the page numbers or First, Previous, Next and Last to move between pages without reloading. The selected semester and the **Minor Subject** legend stay visible.
 - Changing the semester clears old results. The other four codes are selectable and show **Error** with **Not registered** on submission.
-- Only page 1 is available. First and Previous are disabled. Page 2, Next, Last and Print Report show the same alert and leave the loaded rows intact. No report is generated.
+- **Print Report** and unavailable destinations show the same alert and preserve the current results page. No report is generated.
 
 ## Structure
 
@@ -52,16 +54,16 @@ From **View My Dashboard**, open **Examination Detail → Student Grade Card**. 
 
 At 1669 × 1010 compare the three Pages with the supplied references. Check Back, browser history, processing, dropdown dismissal and Logout. Count seven Sections and 21 Subsections. Check simultaneous expansion, scrolling, hover and active states. Trigger an unavailable action twice and verify one expiring alert without losing navigation state. Check unknown routes, the console and network traffic.
 
-## Phase 2 smoke check
+## Student Grade Card smoke check (Phase 3 issue C)
 
 Run the build and the Phase 1 checks above. At 1669 × 1010 compare the initial form, picker and loaded results against views 04–06.
 
-1. Expand two Sections and scroll to Student Grade Card. Check the active destination, read-only name and required empty code. Submit without selecting a semester.
-2. Filter by code and description, clear the filter, then select by mouse and keyboard. Check Tab, Shift+Tab, Escape and focus restoration.
-3. Submit `2026ODDSEM`. Check the processing overlay, ten rows, six columns, exact values, legend and pagination. Cancel the picker and reselect the same code to verify the rows persist.
-4. Try each unsupported semester. Check that stale results clear on change and a single red alert appears on submission. Load the supported semester again.
-5. Try Page 2, Next, Last, Print Report, an unavailable Subsection and a profile action. Check the route, selection, results and scroll position. Repeated attempts refresh one expiring alert.
-6. Check Dashboard, browser history, unknown route recovery and Logout. Confirm no external requests or console errors.
+1. Expand two Sections and scroll to Student Grade Card. Check the active destination, read-only name, initially neutral Semester Code, raised label on focus and validation after an empty submission.
+2. Check picker alignment with the sidebar open and closed. Verify equal columns, filtering by code and description, no matches, clearing, mouse selection, arrow keys, Enter, Tab, Shift+Tab, Escape and focus restoration.
+3. Submit `2026ODDSEM`. Check the shared overlay, all six headers, first ten courses and fictional academic values. Confirm the full CS301 title fits at the reference width.
+4. Exercise all page controls and check selected and disabled states on both pages. Page 2 must contain only row 11, `HS 201`, with three em dashes. Check the legend on both pages and horizontal table scrolling at narrower widths.
+5. On page 2, cancel the picker, reselect the same semester and try Print Report, an unavailable Subsection and a profile action. Check that the page and records persist. Resubmit to reset to page 1.
+6. Try all four unsupported semesters. Check that changing the semester clears old results and submission shows one expiring alert. Verify Dashboard navigation, history, Logout and session expiry. Check for external requests and console errors.
 
 ## Phase 3 issue A smoke check
 

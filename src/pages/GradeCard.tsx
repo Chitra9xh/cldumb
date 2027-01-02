@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import {
-  ChartColumn, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-  Printer, Search, TableProperties,
+  ChartNoAxesColumn, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Save, Search,
 } from 'lucide-react'
 import ExamCodePicker from '../components/ExamCodePicker'
 import { gradeCardResults, type SemesterCode, type SubjectRecord } from '../data/gradeCard'
@@ -30,10 +29,10 @@ function Results({ records, page, onPageChange, unavailable }: {
   return (
     <section className={styles.card} aria-label="Grade Card results">
       <button type="button" className={styles.action} onClick={unavailable}>
-        <Printer size={13} aria-hidden />
+        <Save size={14} aria-hidden />
         Print Report
       </button>
-      <div className={styles.tableWrap}>
+      <div className={styles.tableWrap} style={{ '--page-size': pageSize } as CSSProperties}>
         <table className={styles.results} aria-label="Academic results">
           <thead>
             <tr>
@@ -129,7 +128,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
   return (
     <main className={styles.page}>
       <h1 className={styles.heading}>
-        <ChartColumn size={20} aria-hidden />
+        <ChartNoAxesColumn size={18} strokeWidth={3} aria-hidden />
         Student Grade Card
       </h1>
       <div className={styles.content}>
@@ -162,7 +161,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
             </div>
           </div>
           <button type="submit" className={styles.action} disabled={processing}>
-            <TableProperties size={13} aria-hidden />
+            <Save size={14} aria-hidden />
             Show Student Grade Card
           </button>
         </form>

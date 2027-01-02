@@ -6,9 +6,9 @@
 .heading {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   margin: 0 0 20px;
-  padding: 24px 26px 27px;
+  padding: 24px 27px 27px;
   font-size: 20px;
   font-weight: 400;
   line-height: 30px;
@@ -16,6 +16,13 @@
   background:
     linear-gradient(32deg, #304f62 9%, transparent 9.1% 90%, #38576a 90.1%),
     linear-gradient(143deg, #38576a 9%, #214358 9.1% 86%, #305066 86.1%);
+}
+
+.heading svg {
+  flex: none;
+  border-radius: 2px;
+  background: #ffffffde;
+  color: #214358;
 }
 
 .content {
@@ -128,35 +135,40 @@ form.card { margin-bottom: 48px; }
 .semester button:hover { background: #0000000a; }
 .semester button:focus-visible { outline: 2px solid #076da2; outline-offset: -4px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .semester, .semester label, .semester input { transition: none; }
-}
-
 .action {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 36px;
+  gap: 8px;
+  min-height: 32px;
   margin-left: auto;
-  padding-right: 16px;
-  border-radius: 4px;
+  padding: 0 13px 0 0;
+  border-radius: 3px;
   overflow: hidden;
-  background: #5cb85c;
+  background: #50c65b;
   color: white;
-  letter-spacing: 1.25px;
-  font: 500 14px/21px Arial, sans-serif;
-  box-shadow: 0 3px 1px -2px #0003, 0 2px 2px #00000024, 0 1px 5px #0000001f;
-  transition: background-color .2s;
+  font: 500 13px/20px Arial, sans-serif;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 3px #0003, 0 1px 2px #0002;
+  transition: background-color .16s, box-shadow .16s;
 }
 
 .action svg {
-  background: #0004;
-  width: 26px;
-  height: 36px;
-  padding: 0 6px;
+  flex: none;
+  align-self: stretch;
+  background: #0005;
+  width: 24px;
+  height: auto;
+  padding: 0 5px;
 }
 
-.action:hover { background: #4faa4f; }
+.action:enabled:hover { background: #43b74e; }
+.action:enabled:active { background: #389c42; box-shadow: inset 0 1px 3px #0003; }
+.action:focus-visible { outline: 2px solid #075f9e; outline-offset: 2px; }
+.action:disabled { opacity: .6; box-shadow: none; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .semester, .semester label, .semester input, .action { transition: none; }
+}
 
 @media (max-width: 900px) {
   .fields {
@@ -164,44 +176,59 @@ form.card { margin-bottom: 48px; }
     row-gap: 16px;
   }
 }
-.tableWrap { overflow-x: auto; }
+
+.tableWrap {
+  --header-height: 40px;
+  --row-height: 30px;
+  /* Keep the pager and legend in place on a short final page. */
+  min-height: calc(var(--header-height) + var(--page-size) * var(--row-height) + 1px);
+  overflow-x: auto;
+  background: white;
+  box-shadow: inset 0 0 0 1px #dadada;
+}
 
 .results {
   width: 100%;
-  min-width: 820px;
+  min-width: 920px;
   table-layout: fixed;
   border-collapse: collapse;
   background: white;
-  font-size: 14px;
-  line-height: 1.25;
+  font: 400 14px/18px Roboto, sans-serif;
   text-align: left;
 }
 
 .results th {
-  padding: 10px 12px;
-  border: 1px solid #c8c8c8;
+  height: var(--header-height);
+  padding: 6px 12px;
+  border: 1px solid #c5c5c5;
   font-weight: 700;
   text-align: left;
+  vertical-align: middle;
   color: #292929;
-  background: #d4d4d4;
+  background: #d5d5d5;
 }
 
-.results th:nth-child(1) { width: 7.95%; }
-.results th:nth-child(2) { width: 14.58%; }
-.results th:nth-child(3) { width: 32%; }
-.results th:nth-child(4) { width: 16.27%; }
-.results th:nth-child(5) { width: 14.94%; }
+.results th:nth-child(1) { width: 6.6%; }
+.results th:nth-child(2) { width: 12.4%; }
+.results th:nth-child(3) { width: 42%; }
+.results th:nth-child(4) { width: 14%; }
+.results th:nth-child(5) { width: 12.7%; }
+.results th:nth-child(6) { width: 12.3%; }
 
 .results td {
-  padding: 6px 12px;
-  border: 1px solid #dadada;
+  height: var(--row-height);
+  padding: 5px 8px;
+  border: 1px solid #d9d9d9;
+  vertical-align: middle;
   color: #242424;
 }
 
 .pager {
   display: flex;
   justify-content: center;
-  gap: 5px;
+  align-items: center;
+  min-height: 34px;
+  gap: 4px;
   background: #dedede;
 }
 
@@ -217,19 +244,20 @@ form.card { margin-bottom: 48px; }
 .pager button {
   display: grid;
   place-items: center;
-  width: 32px;
+  width: 33px;
   height: 32px;
+  border-radius: 2px;
   color: #252525;
   font-size: 14px;
 }
 
-.pager svg { width: 16px; height: 16px; }
+.pager svg { width: 16px; height: 16px; stroke-width: 1.75; }
 .pager button:disabled { cursor: default; opacity: .4; }
 .pager button:enabled:hover { background: #d0d0d0; }
 .pager button:focus-visible { outline: 2px solid #074366; outline-offset: -2px; }
 
 .pager button[aria-current=page], .pager button[aria-current=page]:hover {
-  background: #168ecc;
+  background: #168fcf;
   color: white;
   cursor: default;
 }
@@ -237,9 +265,8 @@ form.card { margin-bottom: 48px; }
 .legend {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 16px 0 6px;
-  padding-left: 30px;
+  gap: 8px;
+  margin: 16px 0 26px;
   color: #252525;
   font-size: 14px;
   line-height: 21px;
