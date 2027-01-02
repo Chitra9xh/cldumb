@@ -69,6 +69,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
   const [loaded, setLoaded] = useState<SemesterCode | null>(null)
   const records = loaded && loaded === semester ? gradeCardResults[loaded] : undefined
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [missingSemester, setMissingSemester] = useState(false)
   const search = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -84,6 +85,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
     event.preventDefault()
     if (processing) return
     if (!semester) {
+      setMissingSemester(true)
       search.current?.focus()
       return
     }
@@ -98,6 +100,7 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
   function choose(code: SemesterCode) {
     if (code !== semester) setLoaded(null)
     setSemester(code)
+    setMissingSemester(false)
     setPickerOpen(false)
     dismiss()
   }
@@ -113,16 +116,28 @@ export default function GradeCard({ dismiss, unavailable, processing, setProcess
           <label htmlFor="student-name">Student Name</label>
           <div className={styles.fields}>
             <input id="student-name" value={student.name} readOnly />
-            <div className={styles.semester} data-raised={!!semester || pickerOpen}>
+            <div className={styles.semester} data-selected={!!semester} data-open={pickerOpen}>
               <label htmlFor="semester-code">
                 Semester Code<span aria-hidden>*</span>
               </label>
               <input id="semester-code" value={semester ?? ''} readOnly
-                aria-required="true" aria-invalid={!semester} />
+                aria-required="true" aria-invalid={missingSemester} aria-haspopup="dialog"
+                aria-describedby={missingSemester ? 'semester-error' : undefined}
+                onClick={() => setPickerOpen(true)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setPickerOpen(true)
+                  }
+                }} />
               <button type="button" aria-label="Select Exam Code" aria-haspopup="dialog"
+                aria-describedby={missingSemester ? 'semester-error' : undefined}
                 ref={search} onClick={() => setPickerOpen(true)}>
-                <Search size={17} aria-hidden />
+                <Search size={22} aria-hidden />
               </button>
+              {missingSemester && (
+                <span className={styles.error} id="semester-error" role="alert">Select a semester.</span>
+              )}
             </div>
           </div>
           <button type="submit" className={styles.action} disabled={processing}>

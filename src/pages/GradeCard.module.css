@@ -29,7 +29,7 @@
 .card {
   padding: 10px;
   border-radius: 4px;
-  background: rgb(219 211 211 / 40%);
+  background: #eee;
   box-shadow: 0 2px 1px -1px #0003, 0 1px 1px #00000024, 0 1px 3px #0000001f;
 }
 
@@ -37,8 +37,8 @@ form.card { margin-bottom: 48px; }
 
 .fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(210px, calc(25% - 18px)));
-  column-gap: calc(2% + 24px);
+  grid-template-columns: repeat(2, minmax(224px, calc(25% - 18px)));
+  column-gap: clamp(24px, 4%, 56px);
   padding-bottom: 22px;
 }
 
@@ -55,38 +55,62 @@ form.card { margin-bottom: 48px; }
   letter-spacing: .5px;
 }
 
-.fields input:focus-visible {
+.fields > input:focus {
   outline: none;
-  border-bottom: 2px solid #039be5;
+  border-color: #039be5;
+  box-shadow: inset 0 -1px #039be5;
 }
 
 .semester {
   position: relative;
-  color: #f44336;
+  color: #0009;
+  border-radius: 4px 4px 0 0;
   letter-spacing: .5px;
+  transition: background-color .15s;
 }
 
 .semester input {
   color: #000000de;
   padding: 24px 52px 8px 16px;
-  border-color: #f44336;
+  outline: none;
+  border-color: var(--line, #0006);
+  box-shadow: inset 0 -1px var(--line, transparent);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
 }
 
 .semester label {
   position: absolute;
   top: 16px;
   left: 16px;
+  line-height: 24px;
   pointer-events: none;
   transform-origin: top left;
-  transition: transform .2s ease;
+  transition: transform 150ms cubic-bezier(.4, 0, .2, 1), color .15s;
 }
 
-.semester[data-raised=true] label { transform: translateY(-10px) scale(.75); }
-.semester:has(input[aria-invalid=false]) label { color: #0009; }
-.semester input[aria-invalid=false] { border-color: #0006; }
-.semester:has(button:hover), .semester:has(button:focus-visible) {
-  background: #0000000a;
-  border-radius: 4px 4px 0 0;
+.semester:is([data-selected=true], [data-open=true], :focus-within) label {
+  transform: translateY(-10px) scale(.75);
+}
+
+.semester:hover { background: #0000000a; }
+.semester:where([data-open=true], :has(input:focus), [data-selected=false]:focus-within) {
+  --line: #039be5;
+  color: #0876ad;
+  background: #0000000f;
+}
+
+.semester:has(input[aria-invalid=true]) {
+  --line: #c62828;
+  color: var(--line);
+}
+
+.error {
+  position: absolute;
+  top: 100%;
+  left: 16px;
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .semester button {
@@ -98,10 +122,15 @@ form.card { margin-bottom: 48px; }
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  color: #000b;
+  color: #000c;
 }
 
 .semester button:hover { background: #0000000a; }
+.semester button:focus-visible { outline: 2px solid #076da2; outline-offset: -4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .semester, .semester label, .semester input { transition: none; }
+}
 
 .action {
   display: flex;
