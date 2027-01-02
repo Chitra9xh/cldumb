@@ -13,7 +13,7 @@ type DemoPage = typeof paths[keyof typeof paths]
 export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { notice, unavailable, dismiss } = useFeedback()
+  const { notice, notify, unavailable, dismiss } = useFeedback()
   const [selected, setSelected] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
   const [lastPage, setLastPage] = useState<DemoPage>(paths.home)
@@ -48,10 +48,13 @@ export default function App() {
         setLastPage(pending)
         setPending(null)
         navigate(pending, { replace: pending === paths.home })
+        if (pending === paths.dashboard) {
+          notify({ kind: 'success', title: 'Demo access granted', message: 'Welcome to CampusLynx.' })
+        }
       })
     }, 650)
     return () => window.clearTimeout(timer)
-  }, [navigate, pending])
+  }, [navigate, notify, pending])
 
   function goTo(destination: DemoPage) {
     dismiss()
@@ -68,8 +71,8 @@ export default function App() {
           <Entry
             password={page === paths.password}
             onLogin={() => goTo(paths.password)}
-            onContinue={() => goTo(paths.dashboard)}
-            onBack={() => { dismiss(); navigate(paths.home) }}
+            onContinue={() => { if (selected) goTo(paths.dashboard) }}
+            onBack={() => { dismiss(); setSelected(false); setLastPage(paths.home); navigate(paths.home) }}
             unavailable={unavailable}
           />
         )}
