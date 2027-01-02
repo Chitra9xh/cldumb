@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, Menu } from 'lucide-react'
+import { ChevronDown, CircleQuestionMark, KeyRound, LogOut, Menu } from 'lucide-react'
 import avatar from '../assets/avatar.jpg'
 import { student } from '../data/student'
 import Sidebar from './Sidebar'
@@ -23,7 +23,7 @@ function Profile({ unavailable, logout }: Actions) {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setOpen(false)
-        trigger.current?.focus()
+        trigger.current?.focus({ preventScroll: true })
       }
     }
     document.addEventListener('pointerdown', onPointer)
@@ -35,6 +35,7 @@ function Profile({ unavailable, logout }: Actions) {
   }, [open])
 
   function choose(action: () => void) {
+    trigger.current?.focus({ preventScroll: true })
     setOpen(false)
     action()
   }
@@ -45,18 +46,22 @@ function Profile({ unavailable, logout }: Actions) {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}>
       <button className={styles.trigger} ref={trigger} onClick={() => setOpen(!open)}
-        aria-expanded={open} aria-controls={open ? 'profile-actions' : undefined}>
+        aria-label={student.name} aria-expanded={open} aria-controls="profile-actions">
         <img src={avatar} alt="" width="40" height="40" />
-        {student.name}
+        <span className={styles.username}>{student.name}</span>
         <ChevronDown size={16} aria-hidden />
       </button>
-      {open && (
-        <div className={styles.dropdown} id="profile-actions">
-          <button onClick={() => choose(unavailable)}>Secret Question</button>
-          <button onClick={() => choose(unavailable)}>Change Password</button>
-          <button onClick={() => choose(logout)}>Logout</button>
-        </div>
-      )}
+      <div className={styles.dropdown} id="profile-actions" hidden={!open} inert={!open}>
+        <button onClick={() => choose(unavailable)}>
+          <CircleQuestionMark aria-hidden size={20} />Secret Question
+        </button>
+        <button onClick={() => choose(unavailable)}>
+          <KeyRound aria-hidden size={20} />Change Password
+        </button>
+        <button onClick={() => choose(logout)}>
+          <LogOut aria-hidden size={20} />Logout
+        </button>
+      </div>
     </div>
   )
 }
@@ -75,7 +80,9 @@ export default function Layout({ children, ...actions }: Actions & { children: R
               <Menu size={20} aria-hidden />
             </button>
           )}
-          <div className={styles.welcome}><span>Welcome {student.name}</span></div>
+          <div className={styles.welcome}>
+            <span>Welcome <span className={styles.username}>{student.name}</span></span>
+          </div>
           <Profile {...actions} />
         </header>
         {children}
