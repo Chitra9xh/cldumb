@@ -6,11 +6,18 @@ A standalone, desktop-first UI demo. This public repository contains the Home, P
 
 Use Node.js 24 and npm. From the repository root, run `npm ci`, then `npm run dev`. Open the local URL printed by Vite. Use `npm run build` to type-check and build, then `npm run preview` to serve the build locally.
 
-1. On Home, leave Student selected. The ID and challenge are samples. Choose Login.
-2. On the Password Page, use Back or Continue demo. The mask is fixed. No password is needed or accepted.
+1. On the Home Page, leave Student selected and enter the fictional demo student ID `241B629`. Select **Continue to demo** or press Enter. The sample challenge is for display only.
+2. On the Password Page, enter the public sample `CampusLynx-Demo`. Select **Access demo** or press Enter. Never use a real password. Back returns to Home.
 3. On the Dashboard, expand multiple Sections and scroll the sidebar. Unavailable Subsections show **Error** and **Not registered**. Use the profile menu to log out.
 
-Do not add real credentials, personal records, live requests or deployment configuration.
+Both fields start empty. Validation runs in the browser and the passphrase clears after each attempt. Anyone can use the public samples. This demonstration provides no access to university accounts.
+
+## Demo session
+
+- The session ends after 15 minutes of inactivity, on Logout or when the tab closes normally. Keyboard, pointer, touch and wheel input renew the deadline. Automatic animations and focus changes do not.
+- Refreshing an active tab restores the protected route and keeps the existing deadline. Temporary form values, open menus and loaded results are not saved.
+- The only stored demo value is the last activity timestamp in `sessionStorage`. When storage is blocked, the session works in memory until refresh. Browsers that restore previously closed tabs may restore their storage too. An expired timestamp always returns to Home.
+- Logout clears the session immediately. Inactivity also shows **Session expired** and **Please sign in again.**
 
 ## Student Grade Card
 
@@ -24,11 +31,11 @@ From **View My Dashboard**, open **Examination Detail → Student Grade Card**. 
 
 ## Structure
 
-- `src/App.tsx` holds the hash routes and in-memory demo session.
+- `src/App.tsx` controls hash routes, entry transitions and protected views. `src/demoSession.ts` handles session storage and inactivity.
 - `src/data/student.ts` supplies the demo identity, semester and credit counters. `src/data/navigation.ts` defines the ordered Sections and Subsections.
 - `src/data/gradeCard.ts` holds the five semester options and the fictional subject records for `2026ODDSEM`.
 - `src/pages/` contains the entry Pages, Dashboard and Grade Card. `src/components/` holds the layout, sidebar, loading overlay and notification card.
-- `src/assets/` holds the five supplied images. Roboto and icons are bundled locally. Gradients stand in for missing backgrounds. The local label, fixed samples and demo continuation are intentional.
+- `src/assets/` holds the bundled images, including the original campus WebP shared by the Home and Password Pages. Roboto and icons are bundled locally. Keep the visible LOCAL DEMO label.
 
 ## Solo workflow
 
@@ -52,3 +59,11 @@ Run the build and the Phase 1 checks above. At 1669 × 1010 compare the initial 
 4. Try each unsupported semester. Check that stale results clear on change and a single red alert appears on submission. Load the supported semester again.
 5. Try Page 2, Next, Last, Print Report, an unavailable Subsection and a profile action. Check the route, selection, results and scroll position. Repeated attempts refresh one expiring alert.
 6. Check Dashboard, browser history, unknown route recovery and Logout. Confirm no external requests or console errors.
+
+## Phase 3 issue A smoke check
+
+1. At 1669 × 1010 compare both entry Pages with the saved views. Verify the photograph under the project base path, the panel widths at each breakpoint and the full-width form on small screens.
+2. Submit empty and incorrect fictional values, then the public samples by keyboard and by button. Check focus, passphrase clearing, Back, Parent, Forgot Password, the processing overlay and the success notification.
+3. Refresh the Dashboard and Student Grade Card during an active session and near expiry. Verify the stored timestamp stays unchanged on refresh and an expired or malformed value cannot open a protected route.
+4. Use a controlled clock to verify the 15-minute boundary, activity renewal, background return and expiry with an open dialog or pending action. Confirm one expiry notice and no remaining protected content.
+5. Test manual Logout, browser history, direct protected URLs, blocked storage, normal tab closure and tab restoration separately. Check that no entry values appear in storage, logs or requests.
