@@ -1,3 +1,4 @@
+import { Megaphone } from 'lucide-react'
 import university from '../assets/university.jpg'
 import campuslynx from '../assets/campuslynx.png'
 import provider from '../assets/provider.jpg'
@@ -25,14 +26,14 @@ function Branding({ password }: Pick<EntryProps, 'password'>) {
       {!password && (
         <>
           <section className={styles.announcements}>
-            <h2><span aria-hidden>📢</span> ANNOUNCEMENTS</h2>
+            <h2><Megaphone aria-hidden size={20} /> ANNOUNCEMENTS</h2>
             <ul>
               <li>Please use your Enrollment Number as Login ID</li>
               <li>Welcome to JUET Guna</li>
             </ul>
           </section>
           <div className={styles.support}>
-            Note Please send your query, if any, regarding pre-registration to:{' '}
+            Note: Please send your query, if any, regarding pre-registration to{' '}
             <span>support@example.invalid</span>
           </div>
         </>

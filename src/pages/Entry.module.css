@@ -3,20 +3,22 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--panel);
   height: 100dvh;
-  background: linear-gradient(152deg, #255d7e, #112d4b 80%)
-    left center / calc(100% - var(--panel)) 100% no-repeat;
+  background: #18354c;
 }
 
 .intro {
   padding: 35px 45px;
   color: white;
-  overflow: hidden;
+  overflow-y: auto;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 38%), transparent 48%),
+    url('../assets/front-imageJUET.webp') left center / 100% 100% no-repeat;
 }
 
 .brand {
   display: flex;
   align-items: flex-start;
-  gap: 30px;
+  gap: 52px;
 }
 
 .brand img {
@@ -25,14 +27,15 @@
 }
 
 .name {
-  max-width: 700px;
-  padding-left: 20px;
-  border-left: 2px solid #fff6;
+  min-width: 0;
+  max-width: 678px;
+  text-shadow: 0 2px 5px #000a;
+  overflow-wrap: anywhere;
 }
 
 .name > div {
   margin-bottom: 5px;
-  color: #fffc;
+  color: #fff;
   font-size: 13px;
   letter-spacing: 4px;
 }
@@ -40,15 +43,16 @@
 .name h1 {
   margin: 0;
   font: 600 30px/1.2 Roboto, Arial, sans-serif;
-  text-shadow: 0 3px 10px #0008;
+  text-shadow: 0 2px 4px #0009, 0 3px 10px #0008;
 }
 
 .announcements, .support {
   max-width: 100%;
   border-radius: 14px;
-  background: rgb(0 0 0 / 25%);
+  background: rgb(0 0 0 / 32%);
   border: 1px solid rgb(255 255 255 / 25%);
   backdrop-filter: blur(10px);
+  text-shadow: 0 1px 3px #0009;
 }
 
 .announcements {
@@ -61,16 +65,15 @@
 .announcements h2 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   margin: 0;
   padding-bottom: 10px;
+  line-height: 30px;
   border-bottom: 1px solid #fff3;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 1.5px;
 }
-
-.announcements h2 span { font-size: 20px; }
 
 .announcements ul {
   margin: 5px 0 0;
@@ -91,7 +94,7 @@
 
 .announcements li::before {
   content: '›';
-  color: #64b5f6;
+  color: #90caf9;
   font-size: 20px;
   line-height: 15px;
 }
@@ -105,6 +108,7 @@
 
 .support span {
   display: inline-block;
+  margin-top: 3px;
   font-size: 12px;
   font-weight: 600;
   color: #eaee1bfb;
@@ -124,9 +128,7 @@
 }
 
 .password .name {
-  padding: 0;
   max-width: none;
-  border: 0;
 }
 
 .password .name > div {
@@ -137,7 +139,7 @@
 
 .password h1 {
   font-size: 32px;
-  text-shadow: 0 2px 8px #0004;
+  text-shadow: 0 2px 8px #0009;
 }
 
 .panel {
@@ -307,18 +309,23 @@
 
 @media (max-width: 1279px) {
   .entry { --panel: 380px; }
+  .panel { padding: 70px 32px 20px; }
   .password .intro { padding: 120px 60px 60px; }
 }
 
 @media (max-width: 1100px) {
   .intro { padding: 25px 30px; }
+  .brand { gap: 24px; }
   .name h1 { font-size: 25px; }
   .announcements { width: 500px; }
 }
 
 @media (max-width: 960px) {
   .entry { --panel: 350px; }
+  .intro { background-size: auto, cover; }
+  .panel { padding: 60px 28px 20px; border-radius: 16px 0 0 16px; }
   .panel h2 { font-size: 19px; }
+  .options { margin-top: 20px; }
   .password .intro { padding: 100px 45px 45px; }
   .password .brand { padding: 20px; gap: 18px; }
   .password .brand img { width: 85px; height: 85px; }
@@ -333,6 +340,20 @@
     height: 100%;
     margin: auto;
     padding: 50px 35px 54px;
+    border-radius: 0;
   }
+  .panel h2 { font-size: 22px; text-align: center; }
   .options { justify-content: center; }
+  .footer > img { width: 80px; }
+  .footer > div { flex-wrap: wrap; justify-content: center; font-size: 10px; }
+}
+
+@media (max-width: 600px) {
+  .panel { padding: 35px 22px 54px; }
+  .panel h2 { font-size: 20px; }
+}
+
+@media (max-width: 400px) {
+  .panel { padding: 25px 16px 54px; }
+  .panel h2 { font-size: 18px; }
 }
